@@ -1,0 +1,524 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AcademIQ — Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=Nunito:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06080F;--s1:#0B0E17;--s2:#10141F;--s3:#161C2B;--s4:#1D2438;
+  --br:#242B3E;--br2:#2D3650;--br3:#3A4566;
+  --t1:#EEF2FF;--t2:#8E9BB8;--t3:#4E5A75;--t4:#2A3350;
+  --b:#4F6EF7;--g:#10D9A0;--r:#F0476C;--a:#F5A623;--p:#9B5FF5;--c:#00CCE0;
+  --bd:rgba(79,110,247,.18);--gd:rgba(16,217,160,.14);--rd:rgba(240,71,108,.14);
+  --ad:rgba(245,166,35,.14);--pd:rgba(155,95,245,.14);--cd:rgba(0,204,224,.12);
+  --grad1:linear-gradient(135deg,#4F6EF7,#9B5FF5);
+  --grad2:linear-gradient(135deg,#10D9A0,#00CCE0);
+  --gap:18px;--r:12px;--r2:18px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;overflow-x:hidden}
+
+/* SCANLINE texture */
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,.008) 2px,rgba(255,255,255,.008) 4px);pointer-events:none;z-index:999}
+
+/* ── TOP BAR ── */
+.topbar{position:sticky;top:0;z-index:500;background:rgba(6,8,15,.95);backdrop-filter:blur(24px);border-bottom:1px solid var(--br);padding:0 28px;display:flex;align-items:center;height:58px;gap:6px}
+.logo{display:flex;align-items:center;gap:10px;margin-right:28px;text-decoration:none}
+.logo-mark{width:34px;height:34px;border-radius:8px;background:var(--grad1);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:#fff;letter-spacing:-1px;flex-shrink:0;box-shadow:0 0 16px rgba(79,110,247,.4)}
+.logo-text{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;letter-spacing:-.3px}
+.logo-text em{font-style:normal;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav{display:flex;gap:2px}
+.nb{background:none;border:none;padding:7px 15px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:600;color:var(--t3);cursor:pointer;border-radius:8px;transition:all .2s;white-space:nowrap}
+.nb:hover{color:var(--t2);background:var(--s2)}
+.nb.on{color:var(--b);background:var(--bd)}
+.nav-right{margin-left:auto;display:flex;gap:7px;align-items:center}
+.dbtn{display:flex;align-items:center;gap:5px;padding:6px 13px;border-radius:8px;border:1px solid var(--br);background:var(--s2);color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .2s}
+.dbtn:hover{border-color:var(--b);color:var(--b);background:var(--bd)}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);animation:blink 2s infinite;display:inline-block;margin-right:4px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── PAGES ── */
+.pg{display:none;padding:28px;animation:pgFade .28s ease}
+.pg.on{display:block}
+@keyframes pgFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+
+
+
+
+/* ── DASHBOARD PAGE ── */
+.dash-toggle{display:flex;background:var(--s2);border:1px solid var(--br);border-radius:12px;padding:3px;width:fit-content;gap:3px;margin-bottom:20px}
+.dtgl{padding:8px 22px;border-radius:9px;border:none;background:none;font-family:'Nunito',sans-serif;font-size:13px;font-weight:600;color:var(--t3);cursor:pointer;transition:all .2s}
+.dtgl.on{background:var(--b);color:#fff;box-shadow:0 2px 12px rgba(79,110,247,.35)}
+.dtgl.on.g{background:var(--p);box-shadow:0 2px 12px rgba(155,95,245,.35)}
+.sub{display:none}.sub.on{display:block}
+.fbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:20px;align-items:center}
+.fb{padding:6px 14px;border-radius:8px;border:1px solid var(--br);background:var(--s2);color:var(--t3);font-size:12px;font-weight:600;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .2s}
+.fb:hover{border-color:var(--b);color:var(--b)}
+.fb.on{background:var(--b);color:#fff;border-color:var(--b)}
+.fb.on.g{background:var(--g);border-color:var(--g);color:#06080F}
+.fb.on.v{background:var(--p);border-color:var(--p)}
+.fsep{width:1px;background:var(--br);align-self:stretch}
+.gkpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:var(--gap);margin-bottom:var(--gap)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin-bottom:var(--gap)}
+.g3{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:var(--gap);margin-bottom:var(--gap)}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);margin-bottom:var(--gap)}
+.gf{margin-bottom:var(--gap)}
+@media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.card{background:var(--s1);border:1px solid var(--br);border-radius:var(--r2);padding:20px;transition:border-color .2s}
+.card:hover{border-color:var(--br2)}
+.chd{font-size:10.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--t3);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.chd .chip{font-size:9.5px;background:var(--s3);padding:2px 9px;border-radius:10px;color:var(--t2);letter-spacing:.2px;text-transform:none;font-weight:500}
+.kc{padding:17px 19px;position:relative;overflow:hidden}
+.kc::after{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;opacity:.08}
+.kc-b::after{background:var(--b);border-top:2px solid var(--b)}.kc-g{border-top:2px solid var(--g)!important}.kc-g::after{background:var(--g)}.kc-a{border-top:2px solid var(--a)!important}.kc-a::after{background:var(--a)}.kc-p{border-top:2px solid var(--p)!important}.kc-p::after{background:var(--p)}.kc-c{border-top:2px solid var(--c)!important}.kc-c::after{background:var(--c)}.kc-r{border-top:2px solid var(--r)!important}.kc-r::after{background:var(--r)}
+.kc-b{border-top:2px solid var(--b)}
+.kl{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px}
+.kv{font-family:'JetBrains Mono',monospace;font-size:27px;font-weight:500;line-height:1;margin-bottom:6px}
+.kd{font-size:12px}
+.pos{color:var(--g)}.neg{color:var(--r)}.neu{color:var(--t3)}
+.cw{position:relative;height:255px}.cw.tl{height:295px}.cw.sh{height:195px}.cw.xs{height:165px}
+.pbar{margin-bottom:11px}
+.pbrow{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.pbn{color:var(--t1);font-weight:600;display:flex;align-items:center;gap:7px}
+.pbv{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t3)}
+.bt{background:var(--s3);border-radius:4px;height:5px}
+.bf{border-radius:4px;height:5px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.pill{display:inline-block;padding:2px 9px;border-radius:12px;font-size:11px;font-weight:600}
+.p-ds{background:var(--bd);color:var(--b)}.p-dv{background:var(--pd);color:var(--p)}
+.p-mk{background:var(--rd);color:var(--r)}.p-bz{background:var(--gd);color:var(--g)}
+.p-cl{background:var(--cd);color:var(--c)}.p-it{background:rgba(255,107,53,.14);color:#FF6B35}
+.p-fn{background:rgba(100,200,100,.12);color:#64C864}.p-db{background:var(--pd);color:var(--p)}
+.p-de{background:var(--ad);color:var(--a)}.p-tc{background:var(--bd);color:var(--b)}
+.lv-bg{background:rgba(16,217,160,.1);color:var(--g)}.lv-in{background:rgba(79,110,247,.1);color:var(--b)}.lv-ad{background:rgba(240,71,108,.1);color:var(--r)}
+.tbl-w{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead tr{border-bottom:1px solid var(--br)}
+th{text-align:left;padding:9px 11px;font-size:10px;color:var(--t3);font-weight:700;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+td{padding:9px 11px;border-bottom:1px solid rgba(255,255,255,.03);color:var(--t2)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.025);color:var(--t1)}
+.stars{color:var(--a);font-size:11px}
+
+/* ── DATA PAGE ── */
+.si{flex:1;min-width:180px;padding:9px 14px;border-radius:9px;border:1px solid var(--br);background:var(--s2);color:var(--t1);font-size:13px;font-family:'Nunito',sans-serif;outline:none;transition:border-color .2s}
+.si:focus{border-color:var(--b)}
+.si::placeholder{color:var(--t3)}
+footer{text-align:center;color:var(--t3);font-size:11px;padding:22px 28px;border-top:1px solid var(--br);margin-top:8px}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topbar">
+  <a class="logo" href="#">
+    <div class="logo-mark">IQ</div>
+    <div class="logo-text">Academ<em>IQ</em></div>
+  </a>
+  <div class="nav">
+    
+    <button class="nb"     onclick="pg('dash',this)">📊 Dashboard</button>
+    <button class="nb"     onclick="pg('data',this)">🗃 Dataset</button>
+  </div>
+  <div class="nav-right">
+    <span style="font-size:12px;color:var(--t3)"><span class="live-dot"></span>70 Courses · 2023–2024</span>
+  
+  </div>
+</nav>
+
+
+<!-- ═══════════════════════════════════════
+     PAGE 3: DASHBOARD
+═══════════════════════════════════════ -->
+<div id="pg-dash" class="pg">
+  <div class="dash-toggle">
+    <button class="dtgl on"  onclick="swDash('course',this)">📚 Course Duration & Enrollment</button>
+    <button class="dtgl"     onclick="swDash('sales',this)">💰 Sales & Profit Analytics</button>
+  </div>
+  <div class="fbar">
+    <button class="fb on" onclick="fy('All',this)">All Years</button>
+    <button class="fb"    onclick="fy('2023',this)">2023</button>
+    <button class="fb"    onclick="fy('2024',this)">2024</button>
+    <div class="fsep"></div>
+    <button class="fb on g" onclick="fc('All',this)">All Categories</button>
+    <button class="fb"      onclick="fc('Data Science',this)">Data Science</button>
+    <button class="fb"      onclick="fc('Development',this)">Development</button>
+    <button class="fb"      onclick="fc('Marketing',this)">Marketing</button>
+    <button class="fb"      onclick="fc('Business',this)">Business</button>
+    <div class="fsep"></div>
+    <button class="fb on v" onclick="fl('All',this)">All Levels</button>
+    <button class="fb"      onclick="fl('Beginner',this)">Beginner</button>
+    <button class="fb"      onclick="fl('Intermediate',this)">Intermediate</button>
+    <button class="fb"      onclick="fl('Advanced',this)">Advanced</button>
+  </div>
+
+  <!-- COURSE DASHBOARD -->
+  <div id="sub-course" class="sub on">
+    <div class="gkpi">
+      <div class="card kc kc-b"><div class="kl">Total Courses</div><div class="kv" id="k-tc">—</div><div class="kd neu" id="k-tc-d">selected</div></div>
+      <div class="card kc kc-c"><div class="kl">Avg Duration</div><div class="kv" id="k-dur">—</div><div class="kd neu">hrs / course</div></div>
+      <div class="card kc kc-g"><div class="kl">Enrollments</div><div class="kv" id="k-enr">—</div><div class="kd neu">total students</div></div>
+      <div class="card kc kc-a"><div class="kl">Avg Completion</div><div class="kv" id="k-cmp">—</div><div class="kd" id="k-cmp-d">completion</div></div>
+      <div class="card kc kc-p"><div class="kl">Avg Rating</div><div class="kv" id="k-rat">—</div><div class="kd neu">out of 5.0</div></div>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="chd">Avg Duration by Category <span class="chip">Bar</span></div><div class="cw tl"><canvas id="ch-durCat"></canvas></div></div>
+      <div class="card"><div class="chd">Duration vs Completion (by Level) <span class="chip">Bubble</span></div><div class="cw tl"><canvas id="ch-durComp"></canvas></div></div>
+    </div>
+    <div class="g3">
+      <div class="card"><div class="chd">Top Courses by Duration <span class="chip">Ranking</span></div><div id="topDurBars" style="padding-top:4px"></div></div>
+      <div class="card"><div class="chd">Level Split <span class="chip">Donut</span></div><div class="cw sh"><canvas id="ch-lvl"></canvas></div><div id="lvlLeg" style="margin-top:10px"></div></div>
+      <div class="card"><div class="chd">Platform Split <span class="chip">Bar</span></div><div class="cw sh"><canvas id="ch-plat"></canvas></div></div>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="chd">Monthly Enrollments <span class="chip">Area</span></div><div class="cw"><canvas id="ch-mEnr"></canvas></div></div>
+      <div class="card"><div class="chd">Instructor Duration & Rating <span class="chip">Scatter</span></div><div class="cw"><canvas id="ch-iDur"></canvas></div></div>
+    </div>
+    <div class="card gf"><div class="chd">Course Detail Table <span class="chip">Sorted by Duration</span></div><div class="tbl-w"><table><thead><tr><th>#</th><th>Course Name</th><th>Category</th><th>Level</th><th>Duration</th><th>Students</th><th>Completion</th><th>Rating</th><th>Platform</th></tr></thead><tbody id="tb-dur"></tbody></table></div></div>
+  </div>
+
+  <!-- SALES DASHBOARD -->
+  <div id="sub-sales" class="sub">
+    <div class="gkpi">
+      <div class="card kc kc-b"><div class="kl">Total Revenue</div><div class="kv" id="s-rev">—</div><div class="kd pos">↑ cumulative</div></div>
+      <div class="card kc kc-g"><div class="kl">Total Profit</div><div class="kv" id="s-pft">—</div><div class="kd" id="s-pft-d">all time</div></div>
+      <div class="card kc kc-a"><div class="kl">Profit Margin</div><div class="kv" id="s-mgn">—</div><div class="kd" id="s-mgn-d">net</div></div>
+      <div class="card kc kc-p"><div class="kl">Avg Price</div><div class="kv" id="s-prc">—</div><div class="kd neu">per course</div></div>
+      <div class="card kc kc-r"><div class="kl">Rev / Hour</div><div class="kv" id="s-rph">—</div><div class="kd neu">efficiency</div></div>
+      <div class="card kc kc-c"><div class="kl">Students</div><div class="kv" id="s-stu">—</div><div class="kd neu">total enrolled</div></div>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="chd">Monthly Revenue & Profit Trend <span class="chip">Line</span></div><div class="cw tl"><canvas id="ch-mRev"></canvas></div></div>
+      <div class="card"><div class="chd">Revenue & Profit by Category <span class="chip">Grouped Bar</span></div><div class="cw tl"><canvas id="ch-catRev"></canvas></div></div>
+    </div>
+    <div class="g3">
+      <div class="card"><div class="chd">Top 10 Courses by Revenue <span class="chip">Ranking</span></div><div id="topRevBars" style="padding-top:4px"></div></div>
+      <div class="card"><div class="chd">Revenue by Region <span class="chip">Donut</span></div><div class="cw sh"><canvas id="ch-regRev"></canvas></div><div id="regLeg" style="margin-top:10px"></div></div>
+      <div class="card"><div class="chd">Profit Margin by Level <span class="chip">Bar</span></div><div class="cw sh"><canvas id="ch-lvlMgn"></canvas></div></div>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="chd">Price vs Revenue Scatter <span class="chip">Bubble</span></div><div class="cw"><canvas id="ch-pxr"></canvas></div></div>
+      <div class="card"><div class="chd">Top Instructors Revenue <span class="chip">Horizontal Bar</span></div><div class="cw"><canvas id="ch-iRev"></canvas></div></div>
+    </div>
+    <div class="g4">
+      <div class="card"><div class="chd">Platform Revenue</div><div class="cw xs"><canvas id="ch-platRev"></canvas></div></div>
+      <div class="card"><div class="chd">Completion Band Rev</div><div class="cw xs"><canvas id="ch-cmpRev"></canvas></div></div>
+      <div class="card"><div class="chd">Duration Band Rev</div><div class="cw xs"><canvas id="ch-durRev"></canvas></div></div>
+      <div class="card"><div class="chd">Profit Distribution</div><div class="cw xs"><canvas id="ch-pftDist"></canvas></div></div>
+    </div>
+    <div class="card gf"><div class="chd">Sales & Profit Detail <span class="chip">All Courses</span></div><div class="tbl-w"><table><thead><tr><th>#</th><th>Course Name</th><th>Category</th><th>Level</th><th>Price (₹)</th><th>Students</th><th>Revenue (₹)</th><th>Profit (₹)</th><th>Margin</th><th>Rating</th></tr></thead><tbody id="tb-sales"></tbody></table></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     PAGE 4: DATASET
+═══════════════════════════════════════ -->
+<div id="pg-data" class="pg">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px">
+    <div><h2 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.4px">🗃 Course Dataset</h2><p style="font-size:13px;color:var(--t2);margin-top:4px">70 courses · 16 columns · 2023–2024</p></div>
+    <button class="dbtn" onclick="dlCSV()" style="padding:9px 18px;font-size:13px">⬇ Download CSV</button>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+    <input class="si" type="text" id="dsrch" placeholder="🔍 Search courses, instructors, categories…" oninput="filterDS()">
+    <select class="si" id="dreg" style="flex:0;width:130px" onchange="filterDS()"><option value="">All Regions</option><option>North</option><option>East</option><option>West</option><option>South</option></select>
+    <select class="si" id="dcat" style="flex:0;width:160px" onchange="filterDS()"><option value="">All Categories</option></select>
+    <select class="si" id="dlvl" style="flex:0;width:140px" onchange="filterDS()"><option value="">All Levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+    <span id="dct" style="font-size:12px;color:var(--t3);margin-left:auto"></span>
+  </div>
+  <div class="tbl-w"><table id="dstable"><thead><tr id="dshead"></tr></thead><tbody id="dsbody"></tbody></table></div>
+</div>
+
+
+<script>
+// ════════════════ DATA ════════════════
+const CSV_DATA = "Course ID,Course Name,Category,Instructor,Platform,Enrollment Date,Duration (Hours),Price (₹),Enrolled Students,Completion Rate (%),Revenue (₹),Profit (₹),Discount (%),Region,Level,Rating\nC001,Python for Data Science,Data Science,Dr. Arjun Mehta,Online,2023-01-10,42,16616,1240,78,20604460,14423122,0,North,Beginner,4.8\nC002,Machine Learning A-Z,Data Science,Prof. Sarah Kim,Online,2023-01-15,64,24966,980,65,24467170,17127019,0,East,Intermediate,4.9\nC003,Web Development Bootcamp,Development,Mr. James Carter,Hybrid,2023-02-01,80,29142,1540,72,44911310,31437917,0,West,Beginner,4.7\nC004,Advanced SQL Mastery,Database,Dr. Priya Sharma,Online,2023-02-10,28,12442,720,85,8957880,6270516,0,South,Advanced,4.6\nC005,Digital Marketing Pro,Marketing,Ms. Emily Ross,Online,2023-02-20,35,14946,1890,60,28248885,19774220,10,North,Beginner,4.5\nC006,Cybersecurity Fundamentals,IT Security,Mr. Ravi Patel,Classroom,2023-03-05,56,20792,430,88,8940345,6258242,0,East,Intermediate,4.8\nC007,React & Next.js Complete,Development,Ms. Liu Wei,Online,2023-03-12,72,23296,1120,69,26092080,18264456,0,West,Intermediate,4.7\nC008,Business Analytics Excel,Business,Dr. Tom Nguyen,Online,2023-03-20,24,10772,2100,90,22620150,15834105,0,South,Beginner,4.4\nC009,Deep Learning Masterclass,Data Science,Prof. Sarah Kim,Online,2023-04-01,96,33316,640,55,21322560,14925792,0,North,Advanced,4.9\nC010,UI/UX Design Essentials,Design,Ms. Aisha Jordan,Online,2023-04-10,48,18286,1320,74,24128160,16889712,0,East,Beginner,4.6\nC011,Cloud Computing AWS,Cloud,Mr. Daniel Lee,Online,2023-04-20,60,27472,870,70,23900205,16730144,0,West,Intermediate,4.7\nC012,Financial Modeling,Finance,Dr. Nina Gupta,Classroom,2023-05-01,40,24132,580,82,13996270,9797389,0,South,Advanced,4.8\nC013,Node.js Backend Dev,Development,Mr. James Carter,Online,2023-05-10,68,21626,990,66,21410235,14987164,0,North,Intermediate,4.5\nC014,Tableau Data Viz,Data Science,Dr. Arjun Mehta,Online,2023-05-18,32,15782,1450,79,22799675,15959772,0,East,Intermediate,4.7\nC015,Project Management PMP,Business,Ms. Clara White,Online,2023-06-01,50,26636,760,77,20243740,14170618,0,West,Advanced,4.6\nC016,Python Django Framework,Development,Ms. Liu Wei,Online,2023-06-10,55,19122,840,68,16062060,11243442,0,South,Intermediate,4.5\nC017,Natural Language Processing,Data Science,Prof. Sarah Kim,Online,2023-06-20,88,37492,480,51,17995920,12597144,0,North,Advanced,4.9\nC018,iOS App Development,Development,Mr. Alex Ford,Online,2023-07-01,76,30812,720,62,22184280,15528996,0,East,Intermediate,4.6\nC019,Blockchain Basics,Technology,Dr. Omar Hassan,Online,2023-07-10,38,16616,930,64,15453345,10817342,0,West,Beginner,4.4\nC020,Excel Power User,Business,Dr. Tom Nguyen,Online,2023-07-20,20,8266,3200,92,26452800,18516960,15,South,Beginner,4.5\nC021,Kubernetes & Docker,Cloud,Mr. Daniel Lee,Online,2023-08-01,65,29976,590,63,17686135,12380294,0,North,Advanced,4.8\nC022,Graphic Design Canva,Design,Ms. Aisha Jordan,Online,2023-08-10,30,13276,1780,81,23632170,16542519,0,East,Beginner,4.5\nC023,Data Engineering,Data Science,Dr. Arjun Mehta,Online,2023-08-20,84,34986,410,57,14344465,10041126,0,West,Advanced,4.8\nC024,Sales Mastery Course,Marketing,Ms. Emily Ross,Online,2023-09-01,28,14112,1630,71,23001745,16101222,0,South,Beginner,4.3\nC025,Flutter Mobile Dev,Development,Mr. Alex Ford,Online,2023-09-10,70,24966,640,58,15978560,11184992,0,North,Intermediate,4.6\nC026,Statistics for Business,Data Science,Dr. Priya Sharma,Online,2023-09-20,44,17452,970,76,16927955,11849568,0,East,Intermediate,4.7\nC027,Ethical Hacking,IT Security,Mr. Ravi Patel,Online,2023-10-01,72,31646,520,60,16456180,11519326,0,West,Advanced,4.8\nC028,SEO & Content Marketing,Marketing,Ms. Emily Ross,Online,2023-10-10,26,12442,1420,73,17666930,12366851,0,South,Beginner,4.4\nC029,Vue.js Complete Guide,Development,Ms. Liu Wei,Online,2023-10-20,58,20792,780,67,16217370,11352159,0,North,Intermediate,4.5\nC030,Power BI Mastery,Data Science,Dr. Arjun Mehta,Online,2023-11-01,36,19122,1160,80,22180940,15526658,0,East,Intermediate,4.7\nC031,DevOps CI/CD Pipeline,Cloud,Mr. Daniel Lee,Online,2023-11-10,62,29142,470,66,13696505,9587554,0,West,Advanced,4.6\nC032,Adobe Photoshop Pro,Design,Ms. Aisha Jordan,Online,2023-11-20,45,15782,1340,78,21147210,14803047,0,South,Intermediate,4.5\nC033,R for Statistics,Data Science,Dr. Priya Sharma,Online,2023-12-01,50,18286,690,72,12617685,8832380,0,North,Intermediate,4.6\nC034,Leadership & Management,Business,Ms. Clara White,Classroom,2023-12-10,32,23296,820,85,19103130,13372191,0,East,Advanced,4.7\nC035,Android Development,Development,Mr. Alex Ford,Online,2023-12-20,74,27472,550,59,15109325,10576528,0,West,Intermediate,4.5\nC036,TensorFlow Deep Learning,Data Science,Prof. Sarah Kim,Online,2024-01-08,90,35822,520,53,18618830,13033181,0,South,Advanced,4.9\nC037,Full Stack Development,Development,Mr. James Carter,Online,2024-01-15,110,41666,870,70,36249855,25374898,0,North,Advanced,4.8\nC038,Google Analytics 4,Marketing,Ms. Emily Ross,Online,2024-01-25,22,10772,2040,82,21973860,15381702,0,East,Beginner,4.4\nC039,Azure Cloud Services,Cloud,Mr. Daniel Lee,Online,2024-02-05,68,31646,630,64,19937295,13956106,0,West,Intermediate,4.7\nC040,Data Structures & Algo,Development,Dr. Priya Sharma,Online,2024-02-15,85,29142,710,61,20690465,14483326,0,South,Advanced,4.8\nC041,UX Research Methods,Design,Ms. Aisha Jordan,Online,2024-02-25,40,20792,890,75,18504435,12953104,0,North,Intermediate,4.6\nC042,Accounting Fundamentals,Finance,Dr. Nina Gupta,Online,2024-03-05,36,14946,1280,80,19131520,13392064,0,East,Beginner,4.5\nC043,Spring Boot Java,Development,Ms. Liu Wei,Online,2024-03-15,78,24966,640,62,15978560,11184992,0,West,Intermediate,4.6\nC044,Prompt Engineering AI,Data Science,Dr. Arjun Mehta,Online,2024-03-25,20,20792,2800,88,58216200,40742990,0,South,Beginner,4.9\nC045,Network Security,IT Security,Mr. Ravi Patel,Online,2024-04-05,66,27472,480,67,13186320,9230424,0,North,Advanced,4.7\nC046,Copywriting Mastery,Marketing,Ms. Emily Ross,Online,2024-04-15,24,13276,1560,74,20711340,14497938,0,East,Beginner,4.5\nC047,Scala for Big Data,Data Science,Dr. Priya Sharma,Online,2024-04-25,72,32482,320,52,10394080,7275856,0,West,Advanced,4.7\nC048,WordPress Development,Development,Mr. James Carter,Online,2024-05-05,30,12442,1890,83,23514435,16460104,0,South,Beginner,4.4\nC049,Investment Analysis,Finance,Dr. Nina Gupta,Classroom,2024-05-15,44,29976,410,79,12290365,8603256,0,North,Advanced,4.8\nC050,Agile Scrum Master,Business,Ms. Clara White,Online,2024-05-25,28,18286,1140,81,20846610,14592627,0,East,Intermediate,4.6\nC051,Computer Vision,Data Science,Prof. Sarah Kim,Online,2024-06-05,94,39162,390,49,15272985,10691090,0,West,Advanced,4.9\nC052,Shopify eCommerce,Marketing,Ms. Emily Ross,Online,2024-06-15,26,15782,1720,76,27144180,19000926,0,South,Beginner,4.5\nC053,Go Programming,Development,Mr. Alex Ford,Online,2024-06-25,60,23296,530,60,12347145,8643002,0,North,Intermediate,4.6\nC054,Spark & Hadoop,Data Science,Dr. Arjun Mehta,Online,2024-07-05,80,33316,350,54,11660775,8162542,0,East,Advanced,4.8\nC055,Figma UI Design,Design,Ms. Aisha Jordan,Online,2024-07-15,42,18286,1680,78,30721320,21504924,0,West,Intermediate,4.7\nC056,Rust Programming,Development,Ms. Liu Wei,Online,2024-07-25,75,26636,420,55,11190670,7833469,0,South,Advanced,4.7\nC057,Social Media Marketing,Marketing,Ms. Emily Ross,Online,2024-08-05,18,11606,2340,85,27159210,19011447,0,North,Beginner,4.4\nC058,GCP Google Cloud,Cloud,Mr. Daniel Lee,Online,2024-08-15,64,29976,540,62,16187310,11331117,0,East,Intermediate,4.6\nC059,Behavioral Finance,Finance,Dr. Nina Gupta,Online,2024-08-25,38,21626,620,71,13408430,9385901,0,West,Intermediate,4.7\nC060,Microservices Design,Development,Mr. James Carter,Online,2024-09-05,82,35822,460,64,16477890,11534523,0,South,Advanced,4.8\nC061,Data Analyst Bootcamp,Data Science,Dr. Arjun Mehta,Online,2024-09-15,56,24966,1390,73,34703435,24292404,0,North,Beginner,4.7\nC062,Email Marketing,Marketing,Ms. Emily Ross,Online,2024-09-25,20,9936,1980,82,19674270,13771989,0,East,Beginner,4.3\nC063,Penetration Testing,IT Security,Mr. Ravi Patel,Online,2024-10-05,88,37492,370,56,13871855,9710298,0,West,Advanced,4.9\nC064,HR Analytics,Business,Ms. Clara White,Online,2024-10-15,34,16616,860,77,14290190,10003133,0,South,Intermediate,4.5\nC065,Swift Programming,Development,Mr. Alex Ford,Online,2024-10-25,66,24132,490,61,11824435,8277104,0,North,Intermediate,4.6\nC066,NoSQL MongoDB,Database,Dr. Priya Sharma,Online,2024-11-05,46,18286,730,72,13349145,9344402,0,East,Intermediate,4.6\nC067,AI Ethics & Policy,Data Science,Prof. Sarah Kim,Online,2024-11-15,30,19122,1480,80,28299820,19809874,0,West,Intermediate,4.8\nC068,Canva Pro Design,Design,Ms. Aisha Jordan,Online,2024-11-25,22,10772,2260,88,24343590,17040513,0,South,Beginner,4.5\nC069,Python Automation,Development,Ms. Liu Wei,Online,2024-12-05,48,21626,1050,70,22707825,15895478,0,North,Intermediate,4.6\nC070,Strategic Management,Business,Ms. Clara White,Classroom,2024-12-15,40,28306,580,83,16417770,11492439,0,East,Advanced,4.7";
+const SQL_DATA = "-- ============================================================\n--  ACADEMIQ \u2014 MySQL Analytics Script\n--  Academic Course Duration, Revenue & Profit Analysis\n-- ============================================================\n\n-- STEP 1: Create Database & Table\n-- -------------------------------------------------------\nCREATE DATABASE IF NOT EXISTS academiq_db;\nUSE academiq_db;\n\nDROP TABLE IF EXISTS courses;\n\nCREATE TABLE courses (\n    course_id         VARCHAR(10)    PRIMARY KEY,\n    course_name       VARCHAR(120)   NOT NULL,\n    category          VARCHAR(40),\n    instructor        VARCHAR(60),\n    platform          VARCHAR(20),\n    enrollment_date   DATE,\n    duration_hours    INT,\n    price_inr         DECIMAL(8,2),\n    enrolled_students INT,\n    completion_rate   DECIMAL(5,2),\n    revenue_inr       DECIMAL(12,2),\n    profit_inr        DECIMAL(12,2),\n    discount_pct      DECIMAL(5,2),\n    region            VARCHAR(20),\n    level             VARCHAR(20),\n    rating            DECIMAL(3,1)\n);\n\n-- STEP 2: Import Data\n-- Update path below to where you saved academic_courses.csv\n-- -------------------------------------------------------\nLOAD DATA INFILE '/path/to/academic_courses.csv'\nINTO TABLE courses\nFIELDS TERMINATED BY ','\nENCLOSED BY '\"'\nLINES TERMINATED BY '\\n'\nIGNORE 1 ROWS\n(course_id, course_name, category, instructor, platform,\n enrollment_date, duration_hours, price_inr, enrolled_students,\n completion_rate, revenue_inr, profit_inr, discount_pct,\n region, level, rating);\n\n-- ============================================================\n-- ANALYTICS QUERIES\n-- ============================================================\n\n-- Q1: Overall Academic KPIs\n-- -------------------------------------------------------\nSELECT\n    COUNT(*)                                              AS total_courses,\n    ROUND(AVG(duration_hours), 1)                         AS avg_duration_hours,\n    SUM(enrolled_students)                                AS total_enrollments,\n    ROUND(AVG(completion_rate), 1)                        AS avg_completion_pct,\n    ROUND(AVG(rating), 2)                                 AS avg_rating,\n    ROUND(SUM(revenue_inr) / 1000000, 2)                  AS total_revenue_M,\n    ROUND(SUM(profit_inr) / 1000000, 2)                   AS total_profit_M,\n    ROUND(SUM(profit_inr) / SUM(revenue_inr) * 100, 2)    AS profit_margin_pct\nFROM courses;\n\n-- Q2: Revenue & Duration by Category\n-- -------------------------------------------------------\nSELECT\n    category,\n    COUNT(*)                                              AS courses,\n    ROUND(AVG(duration_hours), 1)                         AS avg_hours,\n    SUM(enrolled_students)                                AS total_students,\n    ROUND(SUM(revenue_inr), 0)                            AS total_revenue,\n    ROUND(SUM(profit_inr), 0)                             AS total_profit,\n    ROUND(SUM(profit_inr)/SUM(revenue_inr)*100, 1)        AS margin_pct,\n    ROUND(AVG(completion_rate), 1)                        AS avg_completion,\n    ROUND(AVG(rating), 2)                                 AS avg_rating\nFROM courses\nGROUP BY category\nORDER BY total_revenue DESC;\n\n-- Q3: Top 10 Courses by Revenue\n-- -------------------------------------------------------\nSELECT\n    course_name,\n    category,\n    instructor,\n    duration_hours,\n    enrolled_students,\n    price_inr,\n    ROUND(revenue_inr, 0)                                 AS revenue,\n    ROUND(profit_inr, 0)                                  AS profit,\n    ROUND(profit_inr/revenue_inr*100, 1)                  AS margin_pct,\n    completion_rate,\n    rating\nFROM courses\nORDER BY revenue_inr DESC\nLIMIT 10;\n\n-- Q4: Region-wise Performance\n-- -------------------------------------------------------\nSELECT\n    region,\n    COUNT(*)                                              AS courses,\n    SUM(enrolled_students)                                AS students,\n    ROUND(AVG(duration_hours), 1)                         AS avg_hours,\n    ROUND(SUM(revenue_inr), 0)                            AS revenue,\n    ROUND(SUM(profit_inr), 0)                             AS profit,\n    ROUND(AVG(completion_rate), 1)                        AS avg_completion\nFROM courses\nGROUP BY region\nORDER BY revenue DESC;\n\n-- Q5: Duration Band vs Completion Rate\n-- (KEY INSIGHT: Does longer = better completion?)\n-- -------------------------------------------------------\nSELECT\n    CASE\n        WHEN duration_hours <= 30  THEN '1. Short  (\u226430h)'\n        WHEN duration_hours <= 60  THEN '2. Medium (31\u201360h)'\n        WHEN duration_hours <= 90  THEN '3. Long   (61\u201390h)'\n        ELSE                            '4. XLong  (90h+)'\n    END                                                   AS duration_band,\n    COUNT(*)                                              AS courses,\n    ROUND(AVG(completion_rate), 1)                        AS avg_completion,\n    ROUND(AVG(enrolled_students), 0)                      AS avg_enrollment,\n    ROUND(AVG(revenue_inr), 0)                            AS avg_revenue\nFROM courses\nGROUP BY duration_band\nORDER BY duration_band;\n\n-- Q6: Course Level Analysis\n-- -------------------------------------------------------\nSELECT\n    level,\n    COUNT(*)                                              AS courses,\n    ROUND(AVG(duration_hours), 1)                         AS avg_hours,\n    ROUND(MIN(duration_hours), 0)                         AS min_hours,\n    ROUND(MAX(duration_hours), 0)                         AS max_hours,\n    SUM(enrolled_students)                                AS total_students,\n    ROUND(AVG(price_inr), 2)                              AS avg_price,\n    ROUND(SUM(revenue_inr), 0)                            AS total_revenue,\n    ROUND(AVG(completion_rate), 1)                        AS avg_completion\nFROM courses\nGROUP BY level\nORDER BY avg_hours DESC;\n\n-- Q7: Monthly Revenue Trend\n-- -------------------------------------------------------\nSELECT\n    DATE_FORMAT(enrollment_date, '%Y-%m')                 AS year_month,\n    COUNT(*)                                              AS new_courses,\n    SUM(enrolled_students)                                AS enrollments,\n    ROUND(SUM(revenue_inr), 0)                            AS revenue,\n    ROUND(SUM(profit_inr), 0)                             AS profit,\n    ROUND(SUM(profit_inr)/SUM(revenue_inr)*100, 1)        AS margin_pct\nFROM courses\nGROUP BY DATE_FORMAT(enrollment_date, '%Y-%m')\nORDER BY year_month;\n\n-- Q8: Instructor Leaderboard\n-- -------------------------------------------------------\nSELECT\n    instructor,\n    COUNT(*)                                              AS courses,\n    ROUND(AVG(rating), 2)                                 AS avg_rating,\n    SUM(enrolled_students)                                AS total_students,\n    ROUND(SUM(revenue_inr), 0)                            AS total_revenue,\n    ROUND(AVG(duration_hours), 1)                         AS avg_hours,\n    ROUND(AVG(completion_rate), 1)                        AS avg_completion\nFROM courses\nGROUP BY instructor\nORDER BY total_revenue DESC;\n\n-- Q9: Platform Comparison\n-- -------------------------------------------------------\nSELECT\n    platform,\n    COUNT(*)                                              AS courses,\n    ROUND(AVG(duration_hours), 1)                         AS avg_hours,\n    SUM(enrolled_students)                                AS students,\n    ROUND(SUM(revenue_inr), 0)                            AS revenue,\n    ROUND(AVG(rating), 2)                                 AS avg_rating,\n    ROUND(AVG(completion_rate), 1)                        AS avg_completion\nFROM courses\nGROUP BY platform\nORDER BY revenue DESC;\n\n-- Q10: Year-over-Year Growth (2023 vs 2024)\n-- -------------------------------------------------------\nSELECT\n    YEAR(enrollment_date)                                 AS year,\n    COUNT(*)                                              AS courses,\n    SUM(enrolled_students)                                AS enrollments,\n    ROUND(SUM(revenue_inr), 0)                            AS revenue,\n    ROUND(SUM(profit_inr), 0)                             AS profit,\n    ROUND(AVG(completion_rate), 1)                        AS avg_completion,\n    ROUND(\n        (SUM(revenue_inr) - LAG(SUM(revenue_inr)) OVER (ORDER BY YEAR(enrollment_date)))\n        / LAG(SUM(revenue_inr)) OVER (ORDER BY YEAR(enrollment_date)) * 100,\n    1)                                                    AS yoy_growth_pct\nFROM courses\nGROUP BY YEAR(enrollment_date)\nORDER BY year;";
+const PY_DATA  = "\"\"\"\n============================================================\n  AcademIQ \u2014 Python Analysis Script\n  Academic Course Duration, Revenue & Profit Analytics\n  Dependencies: pip install pandas matplotlib numpy seaborn\n============================================================\n\"\"\"\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport matplotlib.ticker as mticker\nimport matplotlib.patches as mpatches\nimport numpy as np\nimport os, warnings\n\nwarnings.filterwarnings(\"ignore\")\n\n# \u2500\u2500 Config \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nDATA_PATH = \"academic_courses.csv\"  # Values already in INR (₹)\nOUT_DIR   = \"academiq_output\"\nos.makedirs(OUT_DIR, exist_ok=True)\n\n# Dark theme palette\nBG    = \"#07090F\"; PANEL = \"#0E1118\"; BORDER= \"#252B3A\"\nT1    = \"#F0F4FF\"; T2    = \"#9BA8C0\"; T3    = \"#596580\"\nBLUE  = \"#5B6EFF\"; GREEN = \"#00E5B0\"; RED   = \"#FF5B8A\"\nAMBER = \"#FFB547\"; PUR   = \"#9D62FF\"; CYAN  = \"#3DD9FF\"\n\nCAT_COLORS = {\n    \"Data Science\":\"#5B6EFF\", \"Development\":\"#9D62FF\",\n    \"Marketing\":\"#FF5B8A\",    \"Business\":\"#00E5B0\",\n    \"Cloud\":\"#3DD9FF\",        \"Design\":\"#FFB547\",\n    \"IT Security\":\"#FF6B35\",  \"Finance\":\"#64C864\",\n    \"Database\":\"#A78BFA\",     \"Technology\":\"#F472B6\"\n}\n\nplt.rcParams.update({\n    \"figure.facecolor\": BG, \"axes.facecolor\": PANEL,\n    \"axes.edgecolor\": BORDER, \"axes.labelcolor\": T2,\n    \"xtick.color\": T3, \"ytick.color\": T3,\n    \"text.color\": T1, \"grid.color\": BORDER,\n    \"grid.linestyle\": \"--\", \"grid.alpha\": 0.5,\n    \"font.family\": \"DejaVu Sans\", \"font.size\": 10,\n})\n\n# \u2500\u2500 Load Data \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\ndef load():\n    df = pd.read_csv(DATA_PATH)\n    df.columns = [c.strip().lower().replace(\" \",\"_\").replace(\"(\",\"\").replace(\")\",\"\").replace(\"%\",\"pct\").replace(\"$\",\"usd\").replace(\"/\",\"_\") for c in df.columns]\n    df[\"enrollment_date\"] = pd.to_datetime(df[\"enrollment_date\"])\n    df[\"year\"]   = df[\"enrollment_date\"].dt.year\n    df[\"month\"]  = df[\"enrollment_date\"].dt.month\n    df[\"ym\"]     = df[\"enrollment_date\"].dt.to_period(\"M\")\n    df[\"margin\"] = df[\"profit_inr\"] / df[\"revenue_inr\"] * 100\n    df[\"rph\"]    = df[\"revenue_inr\"] / df[\"duration_hours\"]\n    dur_bins = [0, 30, 60, 90, 200]\n    dur_lbls = [\"\u226430h\", \"31-60h\", \"61-90h\", \"90h+\"]\n    df[\"dur_band\"] = pd.cut(df[\"duration_hours\"], bins=dur_bins, labels=dur_lbls)\n    print(f\"\u2705  Loaded {len(df)} courses  |  {df.year.min()}\u2013{df.year.max()}\")\n    return df\n\ndef kpis(df):\n    print(\"\\n\" + \"\u2550\"*52)\n    print(\"   \ud83d\udcca  AcademIQ \u2014 COURSE KPIs\")\n    print(\"\u2550\"*52)\n    print(f\"   Total Courses        : {len(df)}\")\n    print(f\"   Total Revenue        : ${df.revenue_inr.sum()/1e6:.2f}M\")\n    print(f\"   Total Profit         : ${df.profit_inr.sum()/1e6:.2f}M\")\n    print(f\"   Avg Profit Margin    : {df.margin.mean():.1f}%\")\n    print(f\"   Total Enrollments    : {df.enrolled_students.sum():,}\")\n    print(f\"   Avg Duration         : {df.duration_hours.mean():.1f} hours\")\n    print(f\"   Avg Completion Rate  : {df.completion_rate_pct.mean():.1f}%\")\n    print(f\"   Avg Rating           : {df.rating.mean():.2f} / 5.0\")\n    print(\"\u2550\"*52)\n\ndef save(fig, name):\n    path = f\"{OUT_DIR}/{name}\"\n    fig.savefig(path, dpi=150, bbox_inches=\"tight\", facecolor=BG)\n    plt.close(fig)\n    print(f\"   Saved \u2192 {path}\")\n\n# \u2500\u2500 Chart 1: Revenue & Profit by Category \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\ndef chart_category(df):\n    cat = df.groupby(\"category\").agg(\n        Rev=(\"revenue_inr\",\"sum\"), Pft=(\"profit_inr\",\"sum\")).sort_values(\"Rev\")\n    colors = [CAT_COLORS.get(c, BLUE) for c in cat.index]\n    fig, axes = plt.subplots(1, 2, figsize=(14, 6))\n    axes[0].barh(cat.index, cat[\"Rev\"]/1e6, color=colors, height=0.65)\n    axes[0].set_title(\"Revenue by Category ($M)\", color=T1, pad=12, fontsize=13, fontweight=\"bold\")\n    axes[0].xaxis.set_major_formatter(mticker.FuncFormatter(lambda x,_: f\"${x:.1f}M\"))\n    axes[1].barh(cat.index, cat[\"Pft\"]/1e6, color=colors, height=0.65, alpha=0.85)\n    axes[1].set_title(\"Profit by Category ($M)\", color=T1, pad=12, fontsize=13, fontweight=\"bold\")\n    axes[1].xaxis.set_major_formatter(mticker.FuncFormatter(lambda x,_: f\"${x:.1f}M\"))\n    for ax in axes:\n        ax.spines[[\"top\",\"right\"]].set_visible(False)\n        ax.tick_params(colors=T2)\n    fig.suptitle(\"Category Performance\", color=T1, fontsize=15, fontweight=\"bold\", y=1.01)\n    plt.tight_layout()\n    save(fig, \"01_category_revenue_profit.png\")\n\n# \u2500\u2500 Chart 2: Duration Analysis \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\ndef chart_duration(df):\n    fig, axes = plt.subplots(1, 2, figsize=(14, 5))\n    # Duration histogram\n    axes[0].hist(df[\"duration_hours\"], bins=20, color=BLUE, edgecolor=BG, alpha=0.85)\n    axes[0].axvline(df[\"duration_hours\"].mean(), color=AMBER, lw=2, ls=\"--\",\n                    label=f\"Mean: {df.duration_hours.mean():.0f}h\")\n    axes[0].set_title(\"Course Duration Distribution\", color=T1, pad=12, fontsize=13, fontweight=\"bold\")\n    axes[0].set_xlabel(\"Duration (hours)\"); axes[0].set_ylabel(\"Number of Courses\")\n    axes[0].legend(frameon=False, labelcolor=T1)\n    # Duration vs Completion scatter\n    lvl_c = {\"Beginner\": GREEN, \"Intermediate\": BLUE, \"Advanced\": RED}\n    for lv, grp in df.groupby(\"level\"):\n        axes[1].scatter(grp[\"duration_hours\"], grp[\"completion_rate_pct\"],\n                        color=lvl_c.get(lv, BLUE), alpha=0.7, s=55, label=lv, edgecolors=\"none\")\n    axes[1].set_title(\"Duration vs Completion Rate (by Level)\", color=T1, pad=12, fontsize=13, fontweight=\"bold\")\n    axes[1].set_xlabel(\"Duration (hours)\"); axes[1].set_ylabel(\"Completion Rate (%)\")\n    axes[1].legend(frameon=False, labelcolor=T1)\n    for ax in axes:\n        ax.spines[[\"top\",\"right\"]].set_visible(False)\n        ax.tick_params(colors=T2)\n    plt.tight_layout()\n    save(fig, \"02_duration_analysis.png\")\n\n# \u2500\u2500 Chart 3: Monthly Revenue Trend \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\ndef chart_trend(df):\n    m = df.groupby(\"ym\").agg(Rev=(\"revenue_inr\",\"sum\"), Pft=(\"profit_inr\",\"sum\")).reset_index()\n    m[\"ym_str\"] = m[\"ym\"].astype(str)\n    x = range(len(m))\n    fig, ax = plt.subplots(figsize=(14, 5))\n    ax.fill_between(x, m[\"Rev\"]/1000, alpha=0.15, color=BLUE)\n    ax.plot(x, m[\"Rev\"]/1000, color=BLUE, lw=2.5, marker=\"o\", ms=4, label=\"Revenue ($K)\")\n    ax.fill_between(x, m[\"Pft\"]/1000, alpha=0.12, color=GREEN)\n    ax.plot(x, m[\"Pft\"]/1000, color=GREEN, lw=2, marker=\"s\", ms=3, ls=\"--\", label=\"Profit ($K)\")\n    ax.set_xticks(list(x)); ax.set_xticklabels(m[\"ym_str\"], rotation=45, ha=\"right\", fontsize=8, color=T3)\n    ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v,_: f\"${v:,.0f}K\"))\n    ax.set_title(\"Monthly Revenue & Profit Trend\", color=T1, pad=12, fontsize=13, fontweight=\"bold\")\n    ax.legend(frameon=False, labelcolor=T1); ax.spines[[\"top\",\"right\"]].set_visible(False)\n    plt.tight_layout()\n    save(fig, \"03_monthly_trend.png\")\n\n# \u2500\u2500 Chart 4: Level \u2014 Duration, Revenue, Completion \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\ndef chart_levels(df):\n    lv = df.groupby(\"level\").agg(\n        Hours=(\"duration_hours\",\"mean\"), Rev=(\"revenue_inr\",\"mean\"),\n        Comp=(\"completion_rate_pct\",\"mean\"), N=(\"course_id\",\"count\")).reset_index()\n    cols = [GREEN, BLUE, RED]\n    fig, axes = plt.subplots(1, 3, figsize=(14, 5))\n    for i, (col, metric, title, fmt) in enumerate([\n        (\"Hours\", \"Avg Duration (hrs)\", \"hrs\"),\n        (\"Rev\",   \"Avg Revenue ($)\",    \"$\"),\n        (\"Comp\",  \"Avg Completion (%)\", \"%\")\n    ]):\n        bars = axes[i].bar(lv[\"level\"], lv[col], color=cols, width=0.55)\n        for bar, val in zip(bars, lv[col]):\n            axes[i].text(bar.get_x()+bar.get_width()/2, bar.get_height()+max(lv[col])*0.01,\n                         f\"{fmt}{val:.0f}\" if fmt==\"$\" else f\"{val:.0f}{fmt}\",\n                         ha=\"center\", color=T1, fontsize=9)\n        axes[i].set_title(title, color=T1, pad=10, fontsize=12, fontweight=\"bold\")\n        axes[i].spines[[\"top\",\"right\"]].set_visible(False); axes[i].tick_params(colors=T2)\n    fig.suptitle(\"Course Level Comparison\", color=T1, fontsize=15, fontweight=\"bold\", y=1.02)\n    plt.tight_layout()\n    save(fig, \"04_level_analysis.png\")\n\n# \u2500\u2500 Chart 5: Instructor Revenue Leaderboard \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\ndef chart_instructors(df):\n    inst = df.groupby(\"instructor\").agg(\n        Rev=(\"revenue_inr\",\"sum\"), N=(\"course_id\",\"count\"),\n        Rat=(\"rating\",\"mean\"), Stu=(\"enrolled_students\",\"sum\")\n    ).sort_values(\"Rev\", ascending=True).tail(10)\n    fig, ax = plt.subplots(figsize=(13, 6))\n    bars = ax.barh(inst.index, inst[\"Rev\"]/1e6, color=PUR, height=0.65, alpha=0.9)\n    for bar, (_, row) in zip(bars, inst.iterrows()):\n        ax.text(bar.get_width()+0.01, bar.get_y()+bar.get_height()/2,\n                f\"\u2b50{row.Rat:.1f}  {row.N} courses  {row.Stu:,} students\",\n                va=\"center\", color=T2, fontsize=9)\n    ax.set_title(\"Top Instructors by Revenue\", color=T1, pad=12, fontsize=13, fontweight=\"bold\")\n    ax.xaxis.set_major_formatter(mticker.FuncFormatter(lambda v,_: f\"${v:.1f}M\"))\n    ax.spines[[\"top\",\"right\"]].set_visible(False); ax.tick_params(colors=T2)\n    plt.tight_layout()\n    save(fig, \"05_instructor_leaderboard.png\")\n\n# \u2500\u2500 Chart 6: Region Revenue & Duration \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\ndef chart_regions(df):\n    reg = df.groupby(\"region\").agg(\n        Rev=(\"revenue_inr\",\"sum\"), Pft=(\"profit_inr\",\"sum\"),\n        Hours=(\"duration_hours\",\"mean\"), Comp=(\"completion_rate_pct\",\"mean\")).reset_index()\n    x = np.arange(len(reg)); w = 0.38\n    fig, axes = plt.subplots(1, 2, figsize=(13, 5))\n    axes[0].bar(x-w/2, reg[\"Rev\"]/1e6, w, color=BLUE, label=\"Revenue\", alpha=0.9)\n    axes[0].bar(x+w/2, reg[\"Pft\"]/1e6, w, color=GREEN, label=\"Profit\",  alpha=0.9)\n    axes[0].set_xticks(x); axes[0].set_xticklabels(reg[\"region\"], color=T2)\n    axes[0].yaxis.set_major_formatter(mticker.FuncFormatter(lambda v,_: f\"${v:.1f}M\"))\n    axes[0].set_title(\"Revenue & Profit by Region\", color=T1, pad=10, fontsize=12, fontweight=\"bold\")\n    axes[0].legend(frameon=False, labelcolor=T1)\n    axes[1].bar(reg[\"region\"], reg[\"Hours\"], color=AMBER, width=0.55)\n    axes[1].set_title(\"Avg Course Duration by Region\", color=T1, pad=10, fontsize=12, fontweight=\"bold\")\n    axes[1].set_ylabel(\"Hours\"); axes[1].tick_params(colors=T2)\n    for ax in axes:\n        ax.spines[[\"top\",\"right\"]].set_visible(False); ax.tick_params(colors=T2)\n    plt.tight_layout()\n    save(fig, \"06_region_analysis.png\")\n\n# \u2500\u2500 Chart 7: Profit Margin Distribution \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\ndef chart_profit(df):\n    fig, axes = plt.subplots(1, 2, figsize=(13, 5))\n    axes[0].hist(df[\"margin\"], bins=25, color=AMBER, edgecolor=BG, alpha=0.85)\n    axes[0].axvline(df[\"margin\"].mean(), color=RED, lw=2, ls=\"--\",\n                    label=f\"Mean: {df.margin.mean():.1f}%\")\n    axes[0].set_title(\"Profit Margin Distribution\", color=T1, pad=10, fontsize=12, fontweight=\"bold\")\n    axes[0].set_xlabel(\"Profit Margin (%)\"); axes[0].legend(frameon=False, labelcolor=T1)\n    axes[1].scatter(df[\"price_inr\"], df[\"revenue_inr\"]/1e3,\n                    c=[list(CAT_COLORS.values())[hash(c)%10] for c in df[\"category\"]],\n                    alpha=0.7, s=55, edgecolors=\"none\")\n    axes[1].set_title(\"Course Price vs Revenue\", color=T1, pad=10, fontsize=12, fontweight=\"bold\")\n    axes[1].set_xlabel(\"Price ($)\"); axes[1].set_ylabel(\"Revenue ($K)\")\n    axes[1].yaxis.set_major_formatter(mticker.FuncFormatter(lambda v,_: f\"${v:.0f}K\"))\n    for ax in axes:\n        ax.spines[[\"top\",\"right\"]].set_visible(False); ax.tick_params(colors=T2)\n    plt.tight_layout()\n    save(fig, \"07_profit_distribution.png\")\n\n# \u2500\u2500 Export Summary Tables \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\ndef export_tables(df):\n    exports = {\n        \"summary_by_category.csv\": df.groupby(\"category\").agg(\n            Courses=(\"course_id\",\"count\"), AvgHours=(\"duration_hours\",\"mean\"),\n            Revenue=(\"revenue_inr\",\"sum\"), Profit=(\"profit_inr\",\"sum\"),\n            AvgMargin=(\"margin\",\"mean\"), AvgRating=(\"rating\",\"mean\")).reset_index(),\n        \"summary_by_level.csv\": df.groupby(\"level\").agg(\n            Courses=(\"course_id\",\"count\"), AvgHours=(\"duration_hours\",\"mean\"),\n            Revenue=(\"revenue_inr\",\"sum\"), AvgCompletion=(\"completion_rate_pct\",\"mean\")).reset_index(),\n        \"top20_by_revenue.csv\": df.nlargest(20,\"revenue_inr\")[\n            [\"course_name\",\"category\",\"duration_hours\",\"enrolled_students\",\"revenue_inr\",\"profit_inr\",\"margin\",\"rating\"]],\n        \"monthly_trend.csv\": df.groupby(df[\"ym\"].astype(str)).agg(\n            Revenue=(\"revenue_inr\",\"sum\"), Profit=(\"profit_inr\",\"sum\"),\n            Courses=(\"course_id\",\"count\")).reset_index(),\n        \"instructor_leaderboard.csv\": df.groupby(\"instructor\").agg(\n            Courses=(\"course_id\",\"count\"), Revenue=(\"revenue_inr\",\"sum\"),\n            AvgRating=(\"rating\",\"mean\"), Students=(\"enrolled_students\",\"sum\")).reset_index()\n            .sort_values(\"Revenue\",ascending=False),\n    }\n    for fname, tbl in exports.items():\n        tbl.to_csv(f\"{OUT_DIR}/{fname}\", index=False)\n        print(f\"   Saved \u2192 {OUT_DIR}/{fname}\")\n\n# \u2500\u2500 MAIN \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nif __name__ == \"__main__\":\n    print(\"\\n\ud83d\ude80  AcademIQ Python Analytics\")\n    print(\"\u2500\"*52)\n    df = load()\n    kpis(df)\n    print(\"\\n\ud83d\udcc8  Generating 7 charts...\")\n    chart_category(df)\n    chart_duration(df)\n    chart_trend(df)\n    chart_levels(df)\n    chart_instructors(df)\n    chart_regions(df)\n    chart_profit(df)\n    print(\"\\n\ud83d\udcc2  Exporting summary tables...\")\n    export_tables(df)\n    print(f\"\\n\u2705  All done!  Outputs in ./{OUT_DIR}/\")\n    # Quick insights\n    print(\"\\n\ud83d\udca1  KEY INSIGHTS:\")\n    top = df.groupby(\"category\")[\"revenue_inr\"].sum().idxmax()\n    topI = df.groupby(\"instructor\")[\"revenue_inr\"].sum().idxmax()\n    print(f\"   Top category   : {top}\")\n    print(f\"   Top instructor : {topI}\")\n    print(f\"   Highest-revenue: {df.loc[df.revenue_inr.idxmax(), 'course_name']}\")\n    print(f\"   Best completion: {df.loc[df.completion_rate_pct.idxmax(), 'course_name']} ({df.completion_rate_pct.max()}%)\")\n    print(\"\u2500\"*52)\n";
+
+// Parse CSV
+function parseCSV(t){
+  const lines=t.trim().split("\n");
+  const hdr=lines[0].split(",").map(h=>h.trim().replace(/"/g,""));
+  return lines.slice(1).map(line=>{
+    const vals=[];let cur="",inQ=false;
+    for(const c of line){if(c==='"'){inQ=!inQ}else if(c===","&&!inQ){vals.push(cur.trim());cur=""}else cur+=c;}
+    vals.push(cur.trim());
+    const o={};hdr.forEach((h,i)=>o[h]=vals[i]||"");return o;
+  });
+}
+const ROWS=parseCSV(CSV_DATA);
+const RAW=ROWS.map(r=>({
+  id:r["Course ID"],name:r["Course Name"],cat:r["Category"],
+  inst:r["Instructor"],plat:r["Platform"],date:r["Enrollment Date"],
+  year:+r["Enrollment Date"].slice(0,4),month:+r["Enrollment Date"].slice(5,7),
+  ym:r["Enrollment Date"].slice(0,7),
+  dur:+r["Duration (Hours)"],price:+r["Price (₹)"],students:+r["Enrolled Students"],
+  comp:+r["Completion Rate (%)"],rev:+r["Revenue (₹)"],profit:+r["Profit (₹)"],
+  disc:+r["Discount (%)"],region:r["Region"],level:r["Level"],rating:+r["Rating"]
+}));
+
+// ════════════════ STATE ════════════════
+let fY="All",fC="All",fL="All";
+let chs={},dashReady=false,dsReady=false,codeLoaded=false;
+function filt(){return RAW.filter(r=>(fY==="All"||r.year==fY)&&(fC==="All"||r.cat===fC)&&(fL==="All"||r.level===fL));}
+
+// ════════════════ CHART DEFAULTS ════════════════
+Chart.defaults.color="#4E5A75";
+Chart.defaults.font.family="'Nunito',sans-serif";
+Chart.defaults.font.size=11;
+const GG=()=>({color:"rgba(255,255,255,.05)",drawBorder:false});
+function mkc(id,type,data,opts){if(chs[id])chs[id].destroy();chs[id]=new Chart(document.getElementById(id),{type,data,options:{responsive:true,maintainAspectRatio:false,...opts}});}
+
+const CCOLORS={"Data Science":"#4F6EF7","Development":"#9B5FF5","Marketing":"#F0476C","Business":"#10D9A0","Cloud":"#00CCE0","Design":"#F5A623","IT Security":"#FF6B35","Finance":"#64C864","Database":"#A78BFA","Technology":"#F472B6"};
+const RCOLS=["#4F6EF7","#10D9A0","#F5A623","#F0476C"];
+const LCOLS=["#10D9A0","#4F6EF7","#F0476C"];
+const cc=c=>CCOLORS[c]||"#4F6EF7";
+const fmtM=v=>"₹"+(v/1e7).toFixed(2)+"Cr";
+const fmtK=v=>v>=1e7?"₹"+(v/1e7).toFixed(2)+"Cr":v>=1e5?"₹"+(v/1e5).toFixed(1)+"L":"₹"+Math.round(v).toLocaleString("en-IN");
+const pct=v=>v.toFixed(1)+"%";
+
+// pill helpers
+function catPill(c){const m={"Data Science":"p-ds","Development":"p-dv","Marketing":"p-mk","Business":"p-bz","Cloud":"p-cl","IT Security":"p-it","Finance":"p-fn","Database":"p-db","Design":"p-de","Technology":"p-tc"};return m[c]||"p-bz";}
+function lvlPill(l){return l==="Beginner"?"lv-bg":l==="Intermediate"?"lv-in":"lv-ad";}
+
+// ════════════════ PAGE ROUTING ════════════════
+function pg(id,btn){
+  document.querySelectorAll(".pg").forEach(p=>p.classList.remove("on"));
+  document.querySelectorAll(".nb").forEach(b=>b.classList.remove("on"));
+  document.getElementById("pg-"+id).classList.add("on");
+  btn.classList.add("on");
+  if(id==="dash"&&!dashReady){render();dashReady=true;}
+  if(id==="data"&&!dsReady){buildDS();dsReady=true;}
+  if(id==="code"&&!codeLoaded){
+    document.getElementById("cpre-csv").textContent=CSV_DATA;
+    document.getElementById("cpre-sql").textContent=SQL_DATA;
+    document.getElementById("cpre-py").textContent=PY_DATA;
+    codeLoaded=true;
+  }
+}
+
+// ════════════════ CODE TABS ════════════════
+function switchCode(tab,btn){
+  document.querySelectorAll(".code-tabs .ctab").forEach(b=>b.classList.remove("on"));
+  document.querySelectorAll(".code-body").forEach(b=>b.classList.remove("on"));
+  btn.classList.add("on");
+  document.getElementById("cb-"+tab).classList.add("on");
+}
+
+// ════════════════ STEP ACCORDION ════════════════
+function toggleStep(hdr){
+  const body=hdr.nextElementSibling;
+  const arr=hdr.querySelector(".step-arr");
+  body.classList.toggle("open");
+  arr.classList.toggle("open");
+}
+
+// ════════════════ DASHBOARD TOGGLE ════════════════
+function swDash(which,btn){
+  document.querySelectorAll(".sub").forEach(s=>s.classList.remove("on"));
+  document.querySelectorAll(".dtgl").forEach(b=>b.classList.remove("on","g"));
+  document.getElementById("sub-"+which).classList.add("on");
+  btn.classList.add("on");
+  if(which==="sales")btn.classList.add("g");
+  render();
+}
+function fy(y,btn){fY=y;document.querySelectorAll(".fbar .fb").forEach(b=>{if(["All Years","2023","2024"].includes(b.textContent.trim()))b.classList.remove("on");});btn.classList.add("on");render();}
+function fc(c,btn){fC=c;document.querySelectorAll(".fbar .fb").forEach(b=>{if(["All Categories","Data Science","Development","Marketing","Business"].includes(b.textContent.trim()))b.classList.remove("on");});btn.classList.add("on");render();}
+function fl(l,btn){fL=l;document.querySelectorAll(".fbar .fb").forEach(b=>{if(["All Levels","Beginner","Intermediate","Advanced"].includes(b.textContent.trim()))b.classList.remove("on");});btn.classList.add("on");render();}
+
+function render(){
+  const d=filt();
+  const which=document.querySelector(".sub.on")?.id;
+  if(!which||which==="sub-course")renderCourse(d);
+  if(which==="sub-sales")renderSales(d);
+}
+
+// ════════════════ COURSE DASHBOARD ════════════════
+function renderCourse(d){
+  if(!d.length)return;
+  const avgDur=d.reduce((a,r)=>a+r.dur,0)/d.length;
+  const totEnr=d.reduce((a,r)=>a+r.students,0);
+  const avgCmp=d.reduce((a,r)=>a+r.comp,0)/d.length;
+  const avgRat=d.reduce((a,r)=>a+r.rating,0)/d.length;
+  document.getElementById("k-tc").textContent=d.length;
+  document.getElementById("k-dur").textContent=avgDur.toFixed(1)+"h";
+  document.getElementById("k-enr").textContent=totEnr>=1e6?(totEnr/1e6).toFixed(2)+"M":totEnr.toLocaleString();
+  document.getElementById("k-cmp").textContent=pct(avgCmp);
+  document.getElementById("k-rat").textContent=avgRat.toFixed(2);
+  const cd=document.getElementById("k-cmp-d");cd.textContent=avgCmp>=75?"✓ Above 75%":"Below 75%";cd.className="kd "+(avgCmp>=75?"pos":"neg");
+
+  // Duration by category
+  const catD={};d.forEach(r=>{if(!catD[r.cat])catD[r.cat]={h:0,n:0};catD[r.cat].h+=r.dur;catD[r.cat].n++;});
+  const cats=Object.keys(catD).sort((a,b)=>catD[b].h/catD[b].n-catD[a].h/catD[a].n);
+  mkc("ch-durCat","bar",{labels:cats,datasets:[{label:"Avg Hours",data:cats.map(c=>(catD[c].h/catD[c].n).toFixed(1)),backgroundColor:cats.map(c=>cc(c)+"AA"),borderColor:cats.map(c=>cc(c)),borderWidth:1,borderRadius:6}]},{plugins:{legend:{display:false}},scales:{x:{grid:GG(),ticks:{color:"#4E5A75",maxRotation:30}},y:{grid:GG(),ticks:{color:"#4E5A75",callback:v=>v+"h"}}}});
+
+  // Bubble: duration vs completion
+  const lvG={};d.forEach(r=>{if(!lvG[r.level])lvG[r.level]=[];lvG[r.level].push({x:r.dur,y:r.comp,r:Math.max(3,Math.sqrt(r.students/120))});});
+  mkc("ch-durComp","bubble",{datasets:Object.entries(lvG).map(([lv,pts],i)=>({label:lv,data:pts,backgroundColor:LCOLS[i]+"55",borderColor:LCOLS[i],borderWidth:1}))},{plugins:{legend:{labels:{color:"#8E9BB8",usePointStyle:true}}},scales:{x:{grid:GG(),ticks:{color:"#4E5A75",callback:v=>v+"h"},title:{display:true,text:"Duration (hours)",color:"#4E5A75"}},y:{grid:GG(),ticks:{color:"#4E5A75",callback:v=>v+"%"},title:{display:true,text:"Completion %",color:"#4E5A75"}}}});
+
+  // Level donut
+  const lvM={};d.forEach(r=>lvM[r.level]=(lvM[r.level]||0)+1);
+  const lvs=Object.keys(lvM);
+  if(chs["ch-lvl"])chs["ch-lvl"].destroy();
+  chs["ch-lvl"]=new Chart(document.getElementById("ch-lvl"),{type:"doughnut",data:{labels:lvs,datasets:[{data:lvs.map(l=>lvM[l]),backgroundColor:LCOLS.slice(0,lvs.length),borderColor:"#0B0E17",borderWidth:3,hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,cutout:"70%",plugins:{legend:{display:false}}}});
+  const totL=lvs.reduce((s,l)=>s+lvM[l],0);
+  document.getElementById("lvlLeg").innerHTML=lvs.map((l,i)=>`<div style="display:flex;justify-content:space-between;margin-bottom:6px;align-items:center"><span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t2)"><span style="width:9px;height:9px;border-radius:3px;background:${LCOLS[i]};display:inline-block"></span>${l}</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t3)">${pct(lvM[l]/totL*100)}</span></div>`).join("");
+
+  // Platform
+  const pltM={};d.forEach(r=>{pltM[r.plat]=(pltM[r.plat]||0)+1;});
+  const plts=Object.keys(pltM);
+  mkc("ch-plat","bar",{labels:plts,datasets:[{data:plts.map(p=>pltM[p]),backgroundColor:["#4F6EF7","#10D9A0","#F5A623"],borderRadius:6}]},{plugins:{legend:{display:false}},scales:{x:{grid:GG(),ticks:{color:"#4E5A75"}},y:{grid:GG(),ticks:{color:"#4E5A75"}}}});
+
+  // Monthly enrollments
+  const mE={};d.forEach(r=>mE[r.ym]=(mE[r.ym]||0)+r.students);
+  const mK=Object.keys(mE).sort();
+  mkc("ch-mEnr","line",{labels:mK.map(k=>new Date(k+"-01").toLocaleDateString("en",{month:"short",year:"2-digit"})),datasets:[{label:"Students",data:mK.map(k=>mE[k]),borderColor:"#00CCE0",backgroundColor:"rgba(0,204,224,.1)",fill:true,tension:.4,pointRadius:3,borderWidth:2.5}]},{plugins:{legend:{display:false}},scales:{x:{grid:GG(),ticks:{color:"#4E5A75",maxRotation:45}},y:{grid:GG(),ticks:{color:"#4E5A75",callback:v=>v.toLocaleString()}}}});
+
+  // Instructor scatter
+  const iM={};d.forEach(r=>{if(!iM[r.inst])iM[r.inst]={h:0,n:0,rat:0,stu:0};iM[r.inst].h+=r.dur;iM[r.inst].n++;iM[r.inst].rat+=r.rating;iM[r.inst].stu+=r.students;});
+  const iData=Object.entries(iM).map(([nm,v])=>({x:v.h/v.n,y:v.rat/v.n,r:Math.max(4,Math.sqrt(v.stu/200)),nm}));
+  mkc("ch-iDur","bubble",{datasets:[{label:"Instructors",data:iData,backgroundColor:"rgba(155,95,245,.45)",borderColor:"#9B5FF5",borderWidth:1}]},{plugins:{legend:{display:false},tooltip:{callbacks:{label:p=>`${iData[p.dataIndex].nm.split(". ").pop()}: ${p.parsed.x.toFixed(0)}h avg · ⭐${p.parsed.y.toFixed(1)}`}}},scales:{x:{grid:GG(),ticks:{color:"#4E5A75",callback:v=>v+"h"},title:{display:true,text:"Avg Duration",color:"#4E5A75"}},y:{grid:GG(),ticks:{color:"#4E5A75"},title:{display:true,text:"Avg Rating",color:"#4E5A75"},min:4}}});
+
+  // Top courses bars
+  const sorted=[...d].sort((a,b)=>b.dur-a.dur).slice(0,8);
+  const mxD=sorted[0]?.dur||1;
+  document.getElementById("topDurBars").innerHTML=sorted.map((r,i)=>`<div class="pbar"><div class="pbrow"><span class="pbn">${i+1}. ${r.name.length>32?r.name.slice(0,32)+"…":r.name}<span class="pill ${catPill(r.cat)}">${r.cat}</span></span><span class="pbv">${r.dur}h · ${r.students.toLocaleString()} students</span></div><div class="bt"><div class="bf" style="width:${(r.dur/mxD*100).toFixed(1)}%;background:${cc(r.cat)}"></div></div></div>`).join("");
+
+  // Duration table
+  const trows=[...d].sort((a,b)=>b.dur-a.dur).slice(0,15);
+  document.getElementById("tb-dur").innerHTML=trows.map((r,i)=>`<tr><td style="color:var(--t3)">${i+1}</td><td style="color:var(--t1);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.name}</td><td><span class="pill ${catPill(r.cat)}">${r.cat}</span></td><td><span class="pill ${lvlPill(r.level)}">${r.level}</span></td><td style="font-family:'JetBrains Mono',monospace">${r.dur}h</td><td>${r.students.toLocaleString()}</td><td style="color:${r.comp>=75?"var(--g)":r.comp>=60?"var(--a)":"var(--r)"}">${r.comp}%</td><td class="stars">★ <span style="color:var(--t2);font-family:'JetBrains Mono',monospace;font-size:11px">${r.rating}</span></td><td style="color:var(--t3)">${r.plat}</td></tr>`).join("");
+}
+
+// ════════════════ SALES DASHBOARD ════════════════
+function renderSales(d){
+  if(!d.length)return;
+  const totRev=d.reduce((a,r)=>a+r.rev,0);
+  const totPft=d.reduce((a,r)=>a+r.profit,0);
+  const mgn=totRev?totPft/totRev*100:0;
+  const avgPrc=d.reduce((a,r)=>a+r.price,0)/d.length;
+  const totStu=d.reduce((a,r)=>a+r.students,0);
+  const rph=d.reduce((a,r)=>a+r.rev/r.dur,0)/d.length;
+  document.getElementById("s-rev").textContent=fmtM(totRev);
+  document.getElementById("s-pft").textContent=fmtM(totPft);
+  document.getElementById("s-mgn").textContent=pct(mgn);
+  document.getElementById("s-prc").textContent="₹"+Math.round(avgPrc).toLocaleString("en-IN");
+  document.getElementById("s-rph").textContent="₹"+Math.round(rph).toLocaleString("en-IN")+"/h";
+  document.getElementById("s-stu").textContent=totStu>=1e6?(totStu/1e6).toFixed(2)+"M":totStu.toLocaleString();
+  const pd=document.getElementById("s-pft-d");pd.textContent=totPft>=0?"↑ Profitable":"↓ Loss";pd.className="kd "+(totPft>=0?"pos":"neg");
+  const md=document.getElementById("s-mgn-d");md.textContent=mgn>=60?"✓ High margin":mgn>=40?"→ Moderate":"⚠ Low";md.style.color=mgn>=60?"var(--g)":mgn>=40?"var(--a)":"var(--r)";
+
+  // Monthly trend
+  const mR={},mP={};d.forEach(r=>{mR[r.ym]=(mR[r.ym]||0)+r.rev;mP[r.ym]=(mP[r.ym]||0)+r.profit;});
+  const mK=Object.keys(mR).sort();
+  mkc("ch-mRev","line",{labels:mK.map(k=>new Date(k+"-01").toLocaleDateString("en",{month:"short",year:"2-digit"})),datasets:[{label:"Revenue",data:mK.map(k=>mR[k]/1000),borderColor:"#4F6EF7",backgroundColor:"rgba(79,110,247,.12)",fill:true,tension:.4,pointRadius:3,borderWidth:2.5},{label:"Profit",data:mK.map(k=>mP[k]/1000),borderColor:"#10D9A0",backgroundColor:"rgba(16,217,160,.08)",fill:true,tension:.4,pointRadius:3,borderWidth:2,borderDash:[5,3]}]},{interaction:{mode:"index",intersect:false},plugins:{legend:{labels:{color:"#8E9BB8",usePointStyle:true,boxWidth:8}}},scales:{x:{grid:GG(),ticks:{color:"#4E5A75",maxRotation:45}},y:{grid:GG(),ticks:{color:"#4E5A75",callback:v=>"₹"+v.toFixed(0)+"L"}}}});
+
+  // Category grouped bar
+  const cR={},cP={};d.forEach(r=>{cR[r.cat]=(cR[r.cat]||0)+r.rev;cP[r.cat]=(cP[r.cat]||0)+r.profit;});
+  const sCats=Object.keys(cR).sort((a,b)=>cR[b]-cR[a]);
+  mkc("ch-catRev","bar",{labels:sCats,datasets:[{label:"Revenue",data:sCats.map(c=>cR[c]/1000),backgroundColor:sCats.map(c=>cc(c)+"99"),borderColor:sCats.map(c=>cc(c)),borderWidth:1,borderRadius:5},{label:"Profit",data:sCats.map(c=>cP[c]/1000),backgroundColor:sCats.map(c=>cc(c)+"40"),borderColor:sCats.map(c=>cc(c)),borderWidth:1,borderRadius:5}]},{plugins:{legend:{labels:{color:"#8E9BB8",usePointStyle:true,boxWidth:8}}},scales:{x:{grid:GG(),ticks:{color:"#4E5A75",maxRotation:35}},y:{grid:GG(),ticks:{color:"#4E5A75",callback:v=>"₹"+v.toFixed(0)+"L"}}}});
+
+  // Region donut
+  const rR={};d.forEach(r=>rR[r.region]=(rR[r.region]||0)+r.rev);
+  const regs=Object.keys(rR).sort((a,b)=>rR[b]-rR[a]);
+  const totR=regs.reduce((s,r)=>s+rR[r],0);
+  if(chs["ch-regRev"])chs["ch-regRev"].destroy();
+  chs["ch-regRev"]=new Chart(document.getElementById("ch-regRev"),{type:"doughnut",data:{labels:regs,datasets:[{data:regs.map(r=>rR[r]),backgroundColor:RCOLS.slice(0,regs.length),borderColor:"#0B0E17",borderWidth:3,hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,cutout:"68%",plugins:{legend:{display:false}}}});
+  document.getElementById("regLeg").innerHTML=regs.map((r,i)=>`<div style="display:flex;justify-content:space-between;margin-bottom:6px;align-items:center"><span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t2)"><span style="width:9px;height:9px;border-radius:3px;background:${RCOLS[i]};display:inline-block"></span>${r}</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t3)">${pct(rR[r]/totR*100)}</span></div>`).join("");
+
+  // Level margin
+  const lM={},lN={};d.forEach(r=>{lM[r.level]=(lM[r.level]||0)+(r.profit/r.rev*100);lN[r.level]=(lN[r.level]||0)+1;});
+  const lvls=Object.keys(lM);
+  mkc("ch-lvlMgn","bar",{labels:lvls,datasets:[{data:lvls.map(l=>(lM[l]/lN[l]).toFixed(1)),backgroundColor:LCOLS.slice(0,lvls.length),borderRadius:6}]},{plugins:{legend:{display:false}},scales:{x:{grid:GG(),ticks:{color:"#4E5A75"}},y:{grid:GG(),ticks:{color:"#4E5A75",callback:v=>v+"%"}}}});
+
+  // Price vs Revenue scatter
+  mkc("ch-pxr","scatter",{datasets:[{label:"Courses",data:d.map(r=>({x:r.price,y:r.rev/1000})),backgroundColor:d.map(r=>cc(r.cat)+"77"),borderColor:d.map(r=>cc(r.cat)),borderWidth:1,pointRadius:5,pointHoverRadius:8}]},{plugins:{legend:{display:false},tooltip:{callbacks:{label:p=>`${d[p.dataIndex].name.slice(0,26)}: ₹${Math.round(p.parsed.x).toLocaleString("en-IN")} → ₹${p.parsed.y.toFixed(0)}L`}}},scales:{x:{grid:GG(),ticks:{color:"#4E5A75",callback:v=>"₹"+v},title:{display:true,text:"Price (₹)",color:"#4E5A75"}},y:{grid:GG(),ticks:{color:"#4E5A75",callback:v=>"₹"+v+"K"},title:{display:true,text:"Revenue (₹L)",color:"#4E5A75"}}}});
+
+  // Instructor revenue
+  const iR={};d.forEach(r=>iR[r.inst]=(iR[r.inst]||0)+r.rev);
+  const topI=Object.entries(iR).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  mkc("ch-iRev","bar",{labels:topI.map(i=>i[0].split(". ").pop()),datasets:[{data:topI.map(i=>i[1]/1e6),backgroundColor:"#9B5FF599",borderColor:"#9B5FF5",borderWidth:1,borderRadius:5}]},{indexAxis:"y",plugins:{legend:{display:false}},scales:{x:{grid:GG(),ticks:{color:"#4E5A75",callback:v=>"₹"+(v/10).toFixed(2)+"Cr"}},y:{grid:GG(),ticks:{color:"#8E9BB8",font:{size:11}}}}});
+
+  // Platform revenue pie
+  const pR={};d.forEach(r=>pR[r.plat]=(pR[r.plat]||0)+r.rev);
+  const plts=Object.keys(pR);
+  mkc("ch-platRev","doughnut",{labels:plts,datasets:[{data:plts.map(p=>pR[p]/1e6),backgroundColor:["#4F6EF7","#10D9A0","#F5A623"],borderColor:"#0B0E17",borderWidth:2}]},{plugins:{legend:{position:"bottom",labels:{color:"#8E9BB8",boxWidth:10,padding:8,font:{size:10}}}}});
+
+  // Completion band revenue
+  const cBands=[{l:49,h:65,lbl:"50-65%"},{l:64,h:75,lbl:"65-75%"},{l:74,h:85,lbl:"75-85%"},{l:84,h:101,lbl:"85%+"}];
+  mkc("ch-cmpRev","bar",{labels:cBands.map(b=>b.lbl),datasets:[{data:cBands.map(b=>d.filter(r=>r.comp>b.l&&r.comp<=b.h).reduce((s,r)=>s+r.rev,0)/1e6),backgroundColor:["#F0476C80","#F5A62380","#4F6EF780","#10D9A080"],borderRadius:5}]},{plugins:{legend:{display:false}},scales:{x:{grid:GG(),ticks:{color:"#4E5A75",font:{size:10}}},y:{grid:GG(),ticks:{color:"#4E5A75",callback:v=>"₹"+(v/10).toFixed(2)+"Cr"}}}});
+
+  // Duration band revenue
+  const dBands=[{l:0,h:30,lbl:"≤30h"},{l:30,h:60,lbl:"31-60h"},{l:60,h:90,lbl:"61-90h"},{l:90,h:999,lbl:"90h+"}];
+  mkc("ch-durRev","bar",{labels:dBands.map(b=>b.lbl),datasets:[{data:dBands.map(b=>d.filter(r=>r.dur>b.l&&r.dur<=b.h).reduce((s,r)=>s+r.rev,0)/1e6),backgroundColor:["#00CCE080","#9B5FF580","#F5A62380","#F0476C80"],borderRadius:5}]},{plugins:{legend:{display:false}},scales:{x:{grid:GG(),ticks:{color:"#4E5A75"}},y:{grid:GG(),ticks:{color:"#4E5A75",callback:v=>"₹"+(v/10).toFixed(2)+"Cr"}}}});
+
+  // Profit histogram
+  const profits=d.map(r=>r.profit/1000);
+  const bs=50,mn=Math.floor(Math.min(...profits)/bs)*bs,mx=Math.ceil(Math.max(...profits)/bs)*bs;
+  const bins=[];for(let i=mn;i<mx;i+=bs)bins.push({l:"₹"+i+"L",n:d.filter(r=>r.profit/1000>=i&&r.profit/1000<i+bs).length});
+  mkc("ch-pftDist","bar",{labels:bins.map(b=>b.l),datasets:[{data:bins.map(b=>b.n),backgroundColor:"#F5A62355",borderColor:"#F5A623",borderWidth:1,borderRadius:4}]},{plugins:{legend:{display:false}},scales:{x:{grid:GG(),ticks:{color:"#4E5A75",maxRotation:45,font:{size:9}}},y:{grid:GG(),ticks:{color:"#4E5A75"}}}});
+
+  // Top revenue bars
+  const topR=[...d].sort((a,b)=>b.rev-a.rev).slice(0,10);
+  const mxR=topR[0]?.rev||1;
+  document.getElementById("topRevBars").innerHTML=topR.map((r,i)=>`<div class="pbar"><div class="pbrow"><span class="pbn">${i+1}. ${r.name.length>30?r.name.slice(0,30)+"…":r.name}<span class="pill ${catPill(r.cat)}" style="font-size:10px">${r.cat}</span></span><span class="pbv">${fmtK(r.rev)}</span></div><div class="bt"><div class="bf" style="width:${(r.rev/mxR*100).toFixed(1)}%;background:${cc(r.cat)}"></div></div></div>`).join("");
+
+  // Sales table
+  const stbl=[...d].sort((a,b)=>b.rev-a.rev).slice(0,20);
+  document.getElementById("tb-sales").innerHTML=stbl.map((r,i)=>{
+    const m=r.rev?r.profit/r.rev*100:0;
+    return`<tr><td style="color:var(--t3)">${i+1}</td><td style="color:var(--t1);max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.name}</td><td><span class="pill ${catPill(r.cat)}">${r.cat}</span></td><td><span class="pill ${lvlPill(r.level)}">${r.level}</span></td><td style="font-family:'JetBrains Mono',monospace">₹${r.price.toLocaleString("en-IN")}</td><td>${r.students.toLocaleString()}</td><td style="font-family:'JetBrains Mono',monospace;color:var(--b)">${fmtK(r.rev)}</td><td style="font-family:'JetBrains Mono',monospace;color:var(--g)">${fmtK(r.profit)}</td><td style="color:${m>=65?"var(--g)":m>=50?"var(--a)":"var(--r)"}">${m.toFixed(1)}%</td><td class="stars">★ <span style="color:var(--t2);font-family:'JetBrains Mono',monospace;font-size:11px">${r.rating}</span></td></tr>`;
+  }).join("");
+}
+
+// ════════════════ DATASET PAGE ════════════════
+function buildDS(){
+  const cats=[...new Set(RAW.map(r=>r.cat))].sort();
+  const sel=document.getElementById("dcat");
+  cats.forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;sel.appendChild(o);});
+  const hdr=document.getElementById("dshead");
+  hdr.innerHTML=Object.keys(ROWS[0]).map(c=>`<th>${c}</th>`).join("");
+  filterDS();
+}
+function filterDS(){
+  const q=(document.getElementById("dsrch").value||"").toLowerCase();
+  const reg=document.getElementById("dreg").value;
+  const cat=document.getElementById("dcat").value;
+  const lvl=document.getElementById("dlvl").value;
+  const rows=ROWS.filter(r=>(
+    (!q||Object.values(r).some(v=>v.toLowerCase().includes(q)))&&
+    (!reg||r["Region"]===reg)&&(!cat||r["Category"]===cat)&&(!lvl||r["Level"]===lvl)
+  ));
+  const cols=Object.keys(ROWS[0]);
+  document.getElementById("dsbody").innerHTML=rows.map(r=>`<tr>${cols.map(c=>{
+    let v=r[c]||"—";
+    if(c==="Category")v=`<span class="pill ${catPill(r[c])}">${r[c]}</span>`;
+    if(c==="Level")v=`<span class="pill ${lvlPill(r[c])}">${r[c]}</span>`;
+    if(c==="Profit (₹)")v=`<span style="color:${+r[c]>=0?"var(--g)":"var(--r)"};font-family:'JetBrains Mono',monospace">₹${(+r[c]||0).toLocaleString("en-IN")}</span>`;
+    if(c==="Revenue (₹)")v=`<span style="color:var(--b);font-family:'JetBrains Mono',monospace">₹${(+r[c]||0).toLocaleString("en-IN")}</span>`;
+    if(c==="Duration (Hours)")v=`<span style="font-family:'JetBrains Mono',monospace">${r[c]}h</span>`;
+    if(c==="Completion Rate (%)")v=`<span style="color:${+r[c]>=75?"var(--g)":+r[c]>=60?"var(--a)":"var(--r)"}">${r[c]}%</span>`;
+    return`<td>${v}</td>`;
+  }).join("")}</tr>`).join("");
+  document.getElementById("dct").textContent=`Showing ${rows.length} of ${ROWS.length}`;
+}
+
+// ════════════════ DOWNLOADS & COPY ════════════════
+function dl(content,fname,mime){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type:mime}));a.download=fname;a.click();}
+function dlCSV(){dl(CSV_DATA,"academic_courses.csv","text/csv");}
+function dlSQL(){dl(SQL_DATA,"academic_courses.sql","application/sql");}
+function dlPY(){dl(PY_DATA,"academic_analysis.py","text/x-python");}
+function cpCode(preId,btnId){
+  navigator.clipboard.writeText(document.getElementById(preId).textContent).then(()=>{
+    const b=document.getElementById(btnId);b.textContent="✅ Copied!";b.classList.add("ok");
+    setTimeout(()=>{b.textContent="📋 Copy";b.classList.remove("ok");},2000);
+  });
+}
+</script>
+</body>
+</html>
